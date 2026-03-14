@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ripasso — Il Fascismo Italiano</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Cinzel:wght@400;500;600&family=Crimson+Pro:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:       #0a0806;
+  --gold:     #c8a84b;
+  --gold-dim: #6a5820;
+  --gold-pale:#e8d898;
+
+  --crisi:       #C97D7C; --crisi-dim:   #8B4746;
+  --vittoria:    #BD8970; --vittoria-dim:#7A4E38;
+  --mussolini:   #9B93C8; --mussolini-dim:#6B638E;
+  --squadre:     #9F6B6A; --squadre-dim: #6B3E3D;
+  --marcia:      #D4A574; --marcia-dim:  #8B6B3E;
+  --dittatura:   #B89B9A; --dittatura-dim:#7A6160;
+  --consenso:    #7BA88D; --consenso-dim:#4A6B58;
+  --economia:    #8E7FA8; --economia-dim:#5A4B6B;
+  --razzismo:    #A89876; --razzismo-dim:#6B5F44;
+
+  --text:     #ddd0b4;
+  --text-dim: #6a5a3e;
+  --text-mid: #a09070;
+  --border:   #201808;
+  --card-bg:  #0e0c08;
+  --card-bg2: #110f09;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  background: #0a0806;
+  color: var(--text);
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 16px;
+  line-height: 1.75;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+body::before {
+  content:'';
+  position:fixed; inset:0; pointer-events:none; z-index:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity:0.03;
+}
+
+/* ── PROGRESS BAR ── */
+#prog-bar {
+  position: fixed; top: 0; left: 0; height: 2px;
+  background: linear-gradient(90deg, var(--gold), var(--crisi));
+  width: 0; z-index: 9999; transition: width 0.4s cubic-bezier(.4,0,.2,1);
+}
+
+/* ── WRAPPER ── */
+.wrapper {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 40px 120px;
+  position: relative; z-index: 1;
+}
+@media (max-width: 680px) { .wrapper { padding: 0 20px 80px; } }
+
+/* ── PAGE HEADER ── */
+.page-header { padding: 72px 0 52px; border-bottom: 1px solid #1a1208; margin-bottom: 52px; }
+.page-eyebrow { font-family:'Cinzel',serif; font-size:9px; letter-spacing:0.45em; color:var(--gold-dim); text-transform:uppercase; margin-bottom:16px; }
+.page-title { font-family:'Cinzel',serif; font-size:clamp(24px,4vw,38px); font-weight:400; color:var(--text); letter-spacing:0.04em; line-height:1.2; margin-bottom:12px; }
+.page-title em { color:var(--gold); font-style:italic; }
+.page-subtitle { font-size:15px; color:var(--text-dim); font-style:italic; line-height:1.7; }
+.ornament { display:flex; align-items:center; gap:12px; margin:20px 0 0; }
+.ornament-line { height:1px; background:linear-gradient(90deg,var(--gold),transparent); flex:1; max-width:130px; opacity:0.4; }
+.ornament-dot { width:5px; height:5px; border-radius:50%; background:var(--gold); opacity:0.5; }
+
+/* ── STATS ── */
+.stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:44px; }
+.stat-box { background:var(--card-bg); border:1px solid #1e1408; padding:18px 16px; text-align:center; }
+.stat-num { font-family:'Cinzel',serif; font-size:28px; font-weight:500; color:var(--gold); margin-bottom:6px; letter-spacing:0.02em; transition:color 0.4s, transform 0.3s; }
+.stat-num.green { color:var(--consenso); }
+.stat-num.red   { color:var(--squadre); }
+.stat-num.bump { transform: scale(1.15); }
+.stat-label { font-size:10px; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.07em; font-family:'Cinzel',serif; }
+
+/* ── FILTERS ── */
+.filter-block { margin-bottom:24px; }
+.filter-label { font-family:'Cinzel',serif; font-size:8.5px; letter-spacing:0.35em; text-transform:uppercase; color:var(--gold-dim); margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; }
+.filter-row { display:flex; gap:8px; flex-wrap:wrap; }
+.f-btn { font-family:'Cinzel',serif; font-size:9px; letter-spacing:0.12em; text-transform:uppercase; padding:5px 13px; border:1px solid #2a2010; background:transparent; color:var(--text-dim); cursor:pointer; transition:all 0.2s; }
+.f-btn:hover { color:var(--text-mid); border-color:var(--gold-dim); }
+.f-btn.active { color:var(--gold); border-color:var(--gold-dim); background:rgba(200,168,75,0.06); }
+.shuffle-btn { font-family:'Cinzel',serif; font-size:8px; letter-spacing:0.22em; text-transform:uppercase; padding:5px 13px; border:1px solid #2a2010; background:transparent; color:var(--text-dim); cursor:pointer; transition:all 0.2s; }
+.shuffle-btn:hover { border-color:var(--gold-dim); color:var(--gold); }
+.dl-btn { font-family:'Cinzel',serif; font-size:8px; letter-spacing:0.18em; text-transform:uppercase; padding:5px 13px; border:1px solid #2a2010; background:transparent; color:var(--text-dim); cursor:pointer; transition:all 0.2s; }
+.dl-btn:hover { border-color:var(--gold-dim); color:var(--gold); }
+
+/* ── CARD ── */
+.card-wrap { margin-bottom:28px; }
+.flashcard {
+  background: var(--card-bg);
+  border: 1px solid #1e1408;
+  border-top: 3px solid var(--gold-dim);
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.3s;
+}
+.flashcard:hover { box-shadow: 0 0 40px rgba(200,168,75,0.04); }
+.flashcard.col-crisi      { border-top-color: var(--crisi-dim); }
+.flashcard.col-vittoria   { border-top-color: var(--vittoria-dim); }
+.flashcard.col-mussolini  { border-top-color: var(--mussolini-dim); }
+.flashcard.col-squadre    { border-top-color: var(--squadre-dim); }
+.flashcard.col-marcia     { border-top-color: var(--marcia-dim); }
+.flashcard.col-dittatura  { border-top-color: var(--dittatura-dim); }
+.flashcard.col-consenso   { border-top-color: var(--consenso-dim); }
+.flashcard.col-economia   { border-top-color: var(--economia-dim); }
+.flashcard.col-razzismo   { border-top-color: var(--razzismo-dim); }
+
+.card-meta { padding:18px 28px 0; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.type-pill { font-family:'Cinzel',serif; font-size:8px; letter-spacing:0.2em; text-transform:uppercase; padding:3px 10px; border:1px solid; }
+.pill-fc    { color:var(--gold);      border-color:var(--gold-dim);      background:rgba(200,168,75,0.08); }
+.pill-tf    { color:var(--vittoria);  border-color:var(--vittoria-dim);  background:rgba(189,137,112,0.08); }
+.pill-mc    { color:var(--consenso);  border-color:var(--consenso-dim);  background:rgba(123,168,141,0.08); }
+.pill-open  { color:var(--mussolini); border-color:var(--mussolini-dim); background:rgba(155,147,200,0.08); }
+.period-pill { font-family:'Cinzel',serif; font-size:8px; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-dim); border:1px solid #1e1408; padding:3px 10px; }
+.diff-pill { font-family:'Cinzel',serif; font-size:8px; letter-spacing:0.12em; text-transform:uppercase; padding:3px 10px; border:1px solid; margin-left:auto; }
+.diff-easy  { color:var(--consenso); border-color:var(--consenso-dim); }
+.diff-med   { color:var(--gold);     border-color:var(--gold-dim); }
+.diff-hard  { color:var(--squadre);  border-color:var(--squadre-dim); }
+
+.card-question { padding:24px 28px 20px; font-size:18px; font-weight:400; line-height:1.65; color:var(--text); }
+.tap-hint { padding:0 28px 24px; font-size:13px; color:var(--text-dim); font-style:italic; }
+
+/* ── ANSWER SLIDE ── */
+.card-answer {
+  border-top: 1px solid #1e1408;
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+  padding: 0 28px;
+  transition: max-height 0.55s cubic-bezier(0.4,0,0.2,1), opacity 0.4s ease 0.08s, padding 0.4s;
+}
+.card-answer.open { max-height: 700px; opacity: 1; padding: 22px 28px 26px; }
+.answer-eyebrow { font-family:'Cinzel',serif; font-size:8px; letter-spacing:0.35em; text-transform:uppercase; color:var(--gold-dim); margin-bottom:12px; }
+.answer-text { font-size:15px; line-height:1.8; color:var(--text-mid); font-family:'Crimson Pro',Georgia,serif; }
+
+/* ── MC ── */
+.mc-options { padding:0 28px 20px; display:flex; flex-direction:column; gap:8px; }
+.mc-opt {
+  font-family:'EB Garamond',Georgia,serif;
+  font-size:15px; padding:11px 16px;
+  border:1px solid #2a2010; background:transparent;
+  color:var(--text-mid); text-align:left; cursor:pointer;
+  transition:all 0.18s; line-height:1.5;
+  position: relative; overflow: hidden;
+}
+.mc-opt::before { content:''; position:absolute; inset:0; background:var(--gold); opacity:0; transition:opacity 0.15s; }
+.mc-opt:hover { border-color:var(--gold-dim); color:var(--text); }
+.mc-opt.correct { border-color:var(--consenso-dim); background:rgba(123,168,141,0.12); color:#b0d4c0; }
+.mc-opt.correct::after { content:'✓'; position:absolute; right:14px; top:50%; transform:translateY(-50%); font-size:14px; color:var(--consenso); }
+.mc-opt.wrong   { border-color:var(--squadre-dim);  background:rgba(159,107,106,0.12); color:#d4a8a7; }
+.mc-opt.wrong::after { content:'✗'; position:absolute; right:14px; top:50%; transform:translateY(-50%); font-size:14px; color:var(--squadre); }
+
+/* ── TF ── */
+.tf-row { padding:0 28px 20px; display:flex; gap:12px; }
+.tf-btn {
+  flex:1; font-family:'Cinzel',serif; font-size:10px; letter-spacing:0.18em; text-transform:uppercase;
+  padding:13px; border:1px solid #2a2010; background:transparent; color:var(--text-dim); cursor:pointer;
+  transition:all 0.2s;
+}
+.tf-btn:hover { border-color:var(--gold-dim); color:var(--text); }
+.tf-btn.correct { border-color:var(--consenso-dim); background:rgba(123,168,141,0.1); color:#b0d4c0; }
+.tf-btn.wrong   { border-color:var(--squadre-dim);  background:rgba(159,107,106,0.1); color:#d4a8a7; }
+
+/* ── OPEN ── */
+.open-wrap { padding:0 28px 20px; }
+.open-textarea {
+  width:100%; background:var(--card-bg2); border:1px solid #2a2010;
+  color:var(--text); font-family:'EB Garamond',Georgia,serif; font-size:15px;
+  padding:14px 16px; resize:vertical; min-height:88px; line-height:1.7; outline:none;
+  transition:border-color 0.2s;
+}
+.open-textarea:focus { border-color:var(--gold-dim); }
+.open-check { margin-top:10px; font-family:'Cinzel',serif; font-size:9px; letter-spacing:0.2em; text-transform:uppercase; padding:9px 18px; border:1px solid #2a2010; background:transparent; color:var(--text-dim); cursor:pointer; transition:all 0.2s; }
+.open-check:hover { border-color:var(--gold-dim); color:var(--gold); }
+
+/* ── ASSESS ── */
+.assess-row { padding:0 28px 24px; display:flex; gap:10px; border-top:1px solid #1e1408; padding-top:18px; }
+.assess-btn { flex:1; font-family:'Cinzel',serif; font-size:9px; letter-spacing:0.15em; text-transform:uppercase; padding:10px; border:1px solid; background:transparent; cursor:pointer; transition:all 0.2s; }
+.assess-ok  { color:var(--consenso); border-color:var(--consenso-dim); }
+.assess-ok:hover  { background:rgba(123,168,141,0.1); }
+.assess-ko  { color:var(--squadre);  border-color:var(--squadre-dim); }
+.assess-ko:hover  { background:rgba(159,107,106,0.1); }
+
+/* ── NAV ── */
+.nav-row { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:8px; }
+.nav-btn { font-family:'Cinzel',serif; font-size:9px; letter-spacing:0.2em; text-transform:uppercase; padding:10px 22px; border:1px solid #2a2010; background:transparent; color:var(--text-dim); cursor:pointer; transition:all 0.2s; }
+.nav-btn:hover { border-color:var(--gold-dim); color:var(--gold); }
+.nav-btn.primary { border-color:var(--gold-dim); color:var(--gold); background:rgba(200,168,75,0.05); }
+.nav-btn.primary:hover { background:rgba(200,168,75,0.1); }
+.nav-progress { font-family:'Cinzel',serif; font-size:11px; letter-spacing:0.1em; color:var(--text-dim); text-align:center; min-width:70px; }
+
+/* ── SESSION END ── */
+.session-end { background:var(--card-bg); border:1px solid #1e1408; border-top:3px solid var(--gold-dim); padding:60px 40px; text-align:center; }
+.session-score { font-family:'Cinzel',serif; font-size:72px; font-weight:400; color:var(--gold); letter-spacing:0.05em; margin:16px 0; animation:scoreIn 0.7s cubic-bezier(0.2,0,0,1) both; }
+@keyframes scoreIn { from{opacity:0;transform:scale(0.7)} to{opacity:1;transform:scale(1)} }
+.session-eyebrow { font-family:'Cinzel',serif; font-size:9px; letter-spacing:0.4em; text-transform:uppercase; color:var(--gold-dim); margin-bottom:6px; }
+.session-sub { font-size:14px; color:var(--text-dim); font-style:italic; margin-bottom:32px; }
+.score-bar-wrap { margin:32px 0 0; }
+.score-bar-bg { height:2px; background:#1e1408; position:relative; overflow:hidden; }
+.score-bar-fill { height:100%; background:linear-gradient(90deg,var(--gold-dim),var(--gold)); width:0; transition:width 1s cubic-bezier(0.4,0,0.2,1); }
+
+/* ── ANIMATIONS ── */
+@keyframes cardIn { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+.card-wrap.entering { animation:cardIn 0.38s cubic-bezier(0.2,0,0,1) both; }
+
+@keyframes headerIn { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+.page-header { animation:headerIn 0.7s ease both; }
+.stats-row { animation:headerIn 0.7s ease 0.15s both; }
+.filter-block { animation:headerIn 0.7s ease 0.25s both; }
+</style>
+</head>
+<body>
+
+<div id="prog-bar"></div>
+
+<div class="wrapper">
+
+  <div class="page-header">
+    <div class="page-eyebrow">Strumento di ripasso</div>
+    <h1 class="page-title">Il <em>Fascismo</em> Italiano</h1>
+    <p class="page-subtitle">70 domande · Flashcard · Vero/Falso · Scelta multipla · Domande aperte · 3 livelli di difficoltà</p>
+    <div class="ornament">
+      <div class="ornament-line"></div>
+      <div class="ornament-dot"></div>
+      <div class="ornament-line" style="background:linear-gradient(90deg,transparent,var(--gold));"></div>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-num" id="s-total">0</div><div class="stat-label">Date</div></div>
+    <div class="stat-box"><div class="stat-num green" id="s-corr">0</div><div class="stat-label">Corrette</div></div>
+    <div class="stat-box"><div class="stat-num red" id="s-wrong">0</div><div class="stat-label">Sbagliate</div></div>
+    <div class="stat-box"><div class="stat-num" id="s-left">0</div><div class="stat-label">Rimaste</div></div>
+  </div>
+
+  <div class="filter-block">
+    <div class="filter-label">
+      Tipo di domanda
+      <div style="display:flex;gap:8px">
+        <button class="shuffle-btn" onclick="shuffle()">↺ Mescola</button>
+        <button class="dl-btn" onclick="downloadSelf()">↓ Scarica</button>
+      </div>
+    </div>
+    <div class="filter-row" id="type-filters">
+      <button class="f-btn active" onclick="setType('all',this)">Tutte (70)</button>
+      <button class="f-btn" onclick="setType('fc',this)">Flashcard (28)</button>
+      <button class="f-btn" onclick="setType('tf',this)">Vero / Falso (16)</button>
+      <button class="f-btn" onclick="setType('mc',this)">Multipla (16)</button>
+      <button class="f-btn" onclick="setType('open',this)">Aperta (10)</button>
+    </div>
+  </div>
+
+  <div class="filter-block">
+    <div class="filter-label">Periodo storico</div>
+    <div class="filter-row" id="period-filters">
+      <button class="f-btn active" onclick="setPeriod('all',this)">Tutti</button>
+      <button class="f-btn" onclick="setPeriod('Crisi del dopoguerra',this)">Crisi dopoguerra</button>
+      <button class="f-btn" onclick="setPeriod('Origini del fascismo',this)">Origini</button>
+      <button class="f-btn" onclick="setPeriod('Conquista del potere',this)">Conquista potere</button>
+      <button class="f-btn" onclick="setPeriod('La dittatura',this)">La dittatura</button>
+      <button class="f-btn" onclick="setPeriod('Consenso e cultura',this)">Consenso e cultura</button>
+      <button class="f-btn" onclick="setPeriod('Politica economica',this)">Economia</button>
+      <button class="f-btn" onclick="setPeriod('Razzismo e impero',this)">Razzismo e impero</button>
+    </div>
+  </div>
+
+  <div class="card-wrap" id="card-wrap"></div>
+
+  <div class="nav-row">
+    <button class="nav-btn" onclick="prev()">← Indietro</button>
+    <div class="nav-progress" id="nav-prog">1 / 0</div>
+    <button class="nav-btn primary" onclick="next()">Avanti →</button>
+  </div>
+
+</div>
+
+<script>
+const ALL = [
+// ── FLASHCARD (28) ────────────────────────────────────────────────
+{t:'fc',p:'Crisi del dopoguerra',d:'easy',col:'crisi',q:'Che cosa si intende con l\'espressione «vittoria mutilata»?',a:'Formula lanciata da D\'Annunzio nella primavera del 1919 per indicare che l\'Italia, pur essendo vincitrice della Grande Guerra (680.000 morti, mezzo milione di mutilati), aveva ottenuto alla Conferenza di Parigi risultati assolutamente inferiori alle aspettative: non ricevette Fiume, la Dalmazia era contesa, e nelle colonie non ottenne praticamente nulla.'},
+{t:'fc',p:'Crisi del dopoguerra',d:'easy',col:'crisi',q:'Che cosa fu il Patto di Londra (1915) e quale «errore di calcolo» conteneva?',a:'Accordo segreto con cui l\'Italia entrava in guerra contro Austria-Ungheria in cambio di Trento, Trieste e la Dalmazia. L\'errore fu non prevedere la totale dissoluzione dell\'Impero austro-ungarico: l\'Italia aveva chiesto la Dalmazia (abitata da slavi) perché credeva che Vienna sarebbe sopravvissuta ridimensionata, non che si sarebbe frammentata in nuovi Stati nazionali.'},
+{t:'fc',p:'Crisi del dopoguerra',d:'med',col:'crisi',q:'Che ruolo svolse D\'Annunzio a Fiume per il nascente fascismo?',a:'L\'impresa di Fiume (settembre 1919 – dicembre 1920) fu un vero «laboratorio politico» per il fascismo: D\'Annunzio inventò la coreografia politica totalitaria (dialogo dal balcone con la folla, saluto romano, camicie nere, canti di guerra) che Mussolini avrebbe poi ripreso integralmente. Radunò ex combattenti e arditi che sarebbero diventati il nerbo del movimento fascista.'},
+{t:'fc',p:'Crisi del dopoguerra',d:'med',col:'crisi',q:'Che cosa fu il «biennio rosso» (1919-1920)?',a:'Periodo di intense agitazioni sociali in tutta Europa, Italia compresa: scioperi, occupazioni delle fabbriche (come alla FIAT nell\'ottobre 1920), lotte contadine. La borghesia italiana, spaventata dall\'ondata rivoluzionaria e delusa dalla passività di Giolitti, cercò nel fascismo lo strumento per difendere la proprietà privata.'},
+{t:'fc',p:'Crisi del dopoguerra',d:'hard',col:'crisi',q:'Perché la nascita del Partito Popolare di Don Sturzo (1919) fu un evento importante?',a:'Segnò il rientro a pieno titolo dei cattolici nella dialettica elettorale e parlamentare italiana, dopo decenni di non expedit papale. Sturzo volle un partito non confessionale ma aperto a tutti gli italiani di buona volontà, con programma democratico e attenzione ai ceti deboli, alternativo sia ai liberali che ai socialisti. Alle elezioni del 1919 ottenne un risultato notevole.'},
+{t:'fc',p:'Crisi del dopoguerra',d:'hard',col:'crisi',q:'Come si concluse il «Congresso di Livorno» del 1921 e quali furono le conseguenze?',a:'Al Congresso di Livorno (21 gennaio 1921) la maggioranza del PSI rifiutò di accettare integralmente le 21 condizioni di Mosca. La minoranza favorevole all\'adesione incondizionata al Comintern uscì dal congresso e fondò il Partito Comunista d\'Italia (PCd\'I) con Bordiga segretario. La scissione indebolì gravemente il fronte di sinistra proprio mentre il fascismo cresceva.'},
+{t:'fc',p:'Origini del fascismo',d:'easy',col:'mussolini',q:'Qual era il percorso politico di Mussolini prima di fondare il fascismo?',a:'Mussolini fu dapprima militante socialista: nel 1912 divenne direttore dell\'«Avanti!», il quotidiano del PSI, leader dell\'ala massimalista. Allo scoppio della guerra, contro la linea del partito, scelse l\'interventismo e fu espulso dal PSI. Fondò «Il Popolo d\'Italia» e si avvicinò al nazionalismo, abbandondando la lotta di classe in favore della «nazione» come categoria unificante.'},
+{t:'fc',p:'Origini del fascismo',d:'med',col:'mussolini',q:'Che cosa prevedeva il programma dei Fasci italiani di combattimento del 1919?',a:'Pubblicato il 6 giugno 1919, il programma aveva ancora una forte impronta di sinistra: suffragio universale (anche femminile), abbassamento dell\'età elettorale, abolizione del Senato, giornata lavorativa di 8 ore, minimi salariali, partecipazione operaia nella gestione industriale, forte imposta sul capitale. Ma insisteva anche sulla «valorizzazione della nazione italiana nel mondo», anticipando la futura svolta nazionalista.'},
+{t:'fc',p:'Origini del fascismo',d:'easy',col:'squadre',q:'Che cosa fu lo squadrismo fascista e contro chi era diretto?',a:'Movimento di violenza organizzata, formato prevalentemente da giovani dei ceti medi e da ex combattenti. Dal 1920-21 le squadre d\'azione — finanziate dai grandi proprietari terrieri — procedettero al sistematico smantellamento delle organizzazioni sindacali e politiche di sinistra (e cattoliche): bruciando Case del Popolo, distruggendo tipografie, uccidendo dirigenti, sciogliendo amministrazioni comunali «rosse».'},
+{t:'fc',p:'Origini del fascismo',d:'hard',col:'squadre',q:'Quale fu il ruolo delle forze dell\'ordine nelle violenze squadriste?',a:'Complice sistematico. Fin dal settembre 1920, lo Stato maggiore dell\'esercito aveva invitato i comandanti a tenersi in stretto contatto con i Fasci di combattimento, definiti «forze vive da contrapporre agli elementi sovversivi». Durante le aggressioni, carabinieri e polizia in genere non intervenivano. Senza questo sostegno istituzionale, le squadre non avrebbero potuto ottenere risultati così devastanti.'},
+{t:'fc',p:'Origini del fascismo',d:'med',col:'mussolini',q:'Perché Mussolini era ancora nel 1921 «un primo tra pari» nel movimento fascista?',a:'Lo squadrismo era sostanzialmente acefaleo: i veri capi locali erano i ras (Italo Balbo a Ferrara, Dino Grandi a Bologna, Roberto Farinacci a Cremona). Nell\'agosto 1921 essi sconfessarono il «patto di pacificazione» che Mussolini aveva firmato con PSI e CGL, negando addirittura che avesse l\'autorità per stipularlo. Mussolini rimase la sola figura nazionale riconoscibile.'},
+{t:'fc',p:'Conquista del potere',d:'easy',col:'marcia',q:'Che cosa fu la «Marcia su Roma» (28 ottobre 1922) e come si svolse effettivamente?',a:'Fu politicamente un colpo di Stato, ma militarmente un bluff: le squadre fasciste erano pronte ad entrare in Roma (Mussolini era rimasto a Milano), ma quando il re Vittorio Emanuele III rifiutò di firmare lo stato d\'assedio proposto da Facta, non ci fu resistenza. Le colonne fasciste (26.000 uomini male armati, senza viveri) sarebbero state facilmente disperse da 8.000 soldati regolari. Mussolini arrivò a Roma in treno il 30 ottobre.'},
+{t:'fc',p:'Conquista del potere',d:'med',col:'marcia',q:'Perché il re Vittorio Emanuele III rifiutò di firmare lo stato d\'assedio?',a:'Le ragioni non sono certe: pressioni del generale Diaz e dell\'ammiraglio Thaon di Revel; preoccupazione per i legami di Mussolini con gli Aosta (cugini dei Savoia); timore di dare forza alla sinistra. Secondo la spiegazione più plausibile: il re ritenne che chiamare Mussolini al governo normalizzasse il fascismo. Sottovalutò gravemente la portata della scelta.'},
+{t:'fc',p:'Conquista del potere',d:'easy',col:'marcia',q:'Che cosa fu la «legge Acerbo» del 1923?',a:'Legge elettorale che prevedeva un «premio di maggioranza»: riservava due terzi dei seggi parlamentari alla lista che avesse conquistato almeno il 25% dei voti. Garantiva al fascismo la maggioranza assoluta anche con un consenso minoritario. Approvata da un Parlamento ancora libero ma intimidito — Mussolini aveva minacciato l\'aula, definendola «sorda e grigia» — con 306 voti di fiducia.'},
+{t:'fc',p:'Conquista del potere',d:'hard',col:'crisi',q:'Chi era Giacomo Matteotti e perché fu assassinato?',a:'Segretario del Partito Socialista Unitario. Il 30 maggio 1924, in un famoso discorso alla Camera, accusò i fascisti di violenze e brogli nelle elezioni di aprile, contestandone la regolarità e chiedendone l\'annullamento. Il 10 giugno 1924 fu rapito e assassinato da sicari legati all\'entourage di Mussolini. Disse profeticamente prima del discorso: «Io il mio discorso l\'ho fatto. Ora, a voi preparare il discorso funebre per me».'},
+{t:'fc',p:'La dittatura',d:'easy',col:'dittatura',q:'Che cosa furono le «leggi fascistissime» del novembre 1926?',a:'Pacchetto di leggi che demolì lo Stato liberale: soppressione di tutti i partiti eccetto il PNF; decadenza dei 123 deputati dell\'Aventino; reintroduzione della pena di morte (abolita nel 1870); istituzione del Tribunale speciale per i reati politici; istituzione del confino di polizia; abolizione della libertà di stampa; scioglimento di tutte le organizzazioni non fasciste.'},
+{t:'fc',p:'La dittatura',d:'med',col:'dittatura',q:'Che cosa furono i Patti Lateranensi (1929) e quali erano i tre accordi che li componevano?',a:'Accordi firmati l\'11 febbraio 1929 tra Stato fascista e Santa Sede: 1) Trattato internazionale — l\'Italia riconosce la sovranità del papa sullo Stato della Città del Vaticano; la Chiesa riconosce il Regno d\'Italia; cattolicesimo = religione di Stato. 2) Convenzione finanziaria — l\'Italia paga 1 miliardo e 750 milioni di lire come risarcimento per la perdita dei territori pontifici nel 1870. 3) Concordato — clero esonerato dal servizio militare, matrimonio religioso con validità civile, religione cattolica obbligatoria nelle scuole.'},
+{t:'fc',p:'La dittatura',d:'hard',col:'dittatura',q:'Qual era il rapporto tra Mussolini e il PNF secondo la «Dottrina del fascismo» (1932)?',a:'Nella «Dottrina del fascismo» (voce dell\'Enciclopedia Italiana scritta da Gentile ma firmata da Mussolini), lo Stato è il creatore della nazione e il Duce è la guida infallibile dello Stato. Il Partito era solo uno strumento del Duce, progressivamente svuotato di autonomia: negli statuti del 1932 e 1938 Mussolini appare come figura carismatica quasi religiosa, del tutto separata dall\'organizzazione, non sostituibile. Il Partito serviva a diffondere l\'ideologia e a costruire il culto del capo.'},
+{t:'fc',p:'Consenso e cultura',d:'easy',col:'consenso',q:'Che cosa fu la «riforma Gentile» del 1923?',a:'Prima riforma del sistema scolastico in epoca fascista, realizzata dal ministro Giovanni Gentile: estese l\'obbligo scolastico a 14 anni, introdusse esami finali ad ogni ciclo, privilegiò il liceo classico sugli istituti tecnici e professionali (valori della Roma antica come modello fascista). Gli insegnanti furono obbligati a essere tesserati al PNF. Dal 1928, nelle scuole elementari e medie, fu introdotto un libro di testo unico controllato dal ministero.'},
+{t:'fc',p:'Consenso e cultura',d:'med',col:'consenso',q:'Quali erano le principali organizzazioni giovanili del fascismo?',a:'Opera Nazionale Balilla (ONB, 1926): ragazzi 8-14 anni — «balilla» e «avanguardisti» (14-18 anni). Fasci giovanili di combattimento (18-21 anni). Gruppi Universitari Fascisti (GUF). «Figli della lupa» (6-8 anni). Dal 1937 tutte queste organizzazioni furono unificate nella Gioventù Italiana del Littorio (GIL), presieduta dal segretario del PNF. Obiettivo: inculcare il culto del capo e il rispetto gerarchico fin dalla primissima infanzia.'},
+{t:'fc',p:'Consenso e cultura',d:'hard',col:'consenso',q:'Quale ruolo svolsero radio e cinema nella costruzione del consenso fascista?',a:'La radio raggiunse oltre un milione di abbonati entro la fine degli anni Trenta: portò la voce del Duce direttamente nelle case. Il cinema fu considerato strumento non solo di evasione ma di trasmissione dei valori del regime. L\'Istituto LUCE (1925, ente statale) produceva «cinegiornali» settimanali proiettati obbligatoriamente nelle sale prima dei film: antenati dei telegiornali, selezionavano le notizie per esaltare le imprese del fascismo. Nel 1937 fu costruita Cinecittà per produrre film italiani.'},
+{t:'fc',p:'Politica economica',d:'easy',col:'economia',q:'Che cosa fu la «battaglia del grano» e quali risultati ottenne?',a:'Campagna lanciata nel 1925 per aumentare la produzione cerealicola italiana, con incentivi ai contadini per adottare tecniche agrarie più avanzate. Mussolini si fece fotografare mentre mieteva il grano (anche a torso nudo) per garantire il successo dell\'iniziativa. Risultati: dopo 10 anni, le importazioni di cereali furono ridotte a 8 milioni di quintali e le rese agricole aumentarono significativamente, anche se l\'autosufficienza non fu mai raggiunta.'},
+{t:'fc',p:'Politica economica',d:'med',col:'economia',q:'Che cosa fu la «battaglia della lira» e quali effetti ebbe?',a:'Nel 1926 il valore della lira fu rivalutato a «quota 90»: cambio fisso di 90 lire per una sterlina, rispetto alle 150 lire precedenti. Favorì le industrie di base (metalmeccanica, chimica) riducendo il costo delle materie prime. Penalizzò le imprese esportatrici, la cui competitività si ridusse. I salari reali calarono. Fu anche un atto di prestigio nazionale, ma produsse effetti deflazionistici sull\'economia.'},
+{t:'fc',p:'Politica economica',d:'hard',col:'economia',q:'Che cosa fu il corporativismo fascista e come si tradusse nella struttura statale?',a:'Il corporativismo riuniva lavoratori e datori di lavoro di ogni categoria produttiva in corporazioni, finalizzate alla gestione della produzione e alla risoluzione dei conflitti di classe. Nella realtà, serviva a mettere a tacere le rivendicazioni sindacali (il diritto di sciopero fu abolito nel 1926) e a sbilanciare i rapporti di forza a favore dei datori di lavoro e dello Stato. Nel 1939 la Camera dei deputati fu sostituita dalla Camera dei fasci e delle corporazioni, composta da «tecnici» nominati autoritariamente.'},
+{t:'fc',p:'Razzismo e impero',d:'easy',col:'razzismo',q:'Quando e perché l\'Italia conquistò l\'Etiopia?',a:'Tra il 1935 e il 1936. Il pretesto fu uno scontro al confine tra Somalia italiana ed Etiopia (Ual Ual, dicembre 1934). L\'obiettivo era costruire un grande impero coloniale africano per rivendicare il ruolo dell\'Italia come potenza di primo piano. Il 5 maggio 1936 cadde Addis Abeba; Vittorio Emanuele III fu proclamato imperatore. Il consenso della popolazione italiana per il regime raggiunse in quel momento il suo vertice storico.'},
+{t:'fc',p:'Razzismo e impero',d:'med',col:'razzismo',q:'Che cosa furono le leggi razziali del 1938 e chi le promosse?',a:'Mussolini incaricò il giovane antropologo Guido Landra di redigere il «Manifesto degli scienziati razzisti» (luglio 1938). Seguì una serie di provvedimenti: esclusione dei docenti e alunni ebrei dalle scuole; revoca della cittadinanza agli ebrei stranieri; divieto di matrimoni misti; esclusione degli ebrei dalle istituzioni pubbliche, dall\'esercito, dalle aziende e dalla proprietà terriera. Colpirono 46.656 ebrei, poco meno dell\'1,1‰ della popolazione italiana.'},
+{t:'fc',p:'Razzismo e impero',d:'hard',col:'razzismo',q:'Mussolini emanò le leggi razziali per pressione di Hitler o di propria iniziativa?',a:'Di propria iniziativa. L\'unico elemento certo è la totale assenza di documentazione a sostegno di una diretta pressione tedesca: Hitler non chiese mai al Duce di adeguare la legislazione razziale italiana a quella del Terzo Reich. Le motivazioni di Mussolini furono autonome: insofferenza per l\'autonomia delle comunità ebraiche, volontà di costruire un\'ideologia della superiorità razziale a sostegno dell\'impero, avvicinamento ideologico alla Germania dopo la conquista dell\'Etiopia.'},
+{t:'fc',p:'La dittatura',d:'hard',col:'dittatura',q:'Che cosa fu la «secessione dell\'Aventino» e perché fallì?',a:'Dopo il delitto Matteotti, le opposizioni parlamentari decisero di non partecipare ai lavori della Camera, riunendosi sul colle Aventino per sollecitare il re a intervenire. La strategia fallì perché: 1) Vittorio Emanuele III non assunse mai una posizione netta; 2) i deputati aventiniani non elaborarono una politica efficace capace di rovesciare il governo; 3) Mussolini con il discorso del 3 gennaio 1925 riprese in mano l\'iniziativa. I 123 deputati aventiniani furono poi dichiarati decaduti.'},
+
+// ── VERO/FALSO (16) ───────────────────────────────────────────────
+{t:'tf',p:'Crisi del dopoguerra',d:'easy',col:'crisi',q:'Il Patto di Londra del 1915 prevedeva esplicitamente l\'annessione di Fiume all\'Italia.',correct:false,a:'Falso. Il Patto di Londra non menzionava in modo esplicito il porto di Fiume. Il suo destino rimase indeciso prima della guerra. Questo fu uno dei principali nodi diplomatici alla Conferenza di Parigi del 1919.'},
+{t:'tf',p:'Crisi del dopoguerra',d:'med',col:'crisi',q:'Giolitti, tornato al governo nel 1920, usò l\'esercito per sgomberare con la forza le fabbriche occupate dagli operai.',correct:false,a:'Falso. Giolitti non usò la forza contro gli occupanti, ma cercò di mediare. L\'occupazione finì senza risultati concreti per gli operai, ma questo atteggiamento di apparente passività irritò profondamente i ceti borghesi, che lo considerarono incapace di difendere la proprietà privata.'},
+{t:'tf',p:'Origini del fascismo',d:'easy',col:'mussolini',q:'Il programma dei Fasci del 1919 era apertamente conservatore e difensore degli interessi borghesi.',correct:false,a:'Falso. Il programma del 6 giugno 1919 era ancora decisamente spostato a sinistra, con rivendicazioni audaci come una forte imposta straordinaria sul capitale, la partecipazione operaia nella gestione industriale e misure sociali avanzate. La metamorfosi conservatrice del fascismo avvenne solo nel 1920-1921.'},
+{t:'tf',p:'Origini del fascismo',d:'med',col:'squadre',q:'Lo squadrismo fascista fu ostacolato attivamente dalle forze di polizia e dall\'esercito.',correct:false,a:'Falso. Al contrario: l\'esercito e le forze dell\'ordine furono complici sistematici. Fin dal settembre 1920, lo Stato maggiore aveva invitato i comandi a tenersi in stretto contatto con i Fasci. Durante le aggressioni, carabinieri e polizia in genere non intervenivano per difendere le vittime.'},
+{t:'tf',p:'Conquista del potere',d:'easy',col:'marcia',q:'La Marcia su Roma fu un\'operazione militare che sconfisse l\'esercito regolare italiano.',correct:false,a:'Falso. La Marcia su Roma fu militarmente un bluff. Le colonne fasciste (26.000 uomini male armati, senza viveri) sarebbero state facilmente disperse da 8.000 soldati regolari disponibili a Roma. Fu il rifiuto del re di firmare lo stato d\'assedio a consegnare il potere a Mussolini senza combattimento.'},
+{t:'tf',p:'Conquista del potere',d:'med',col:'marcia',q:'Alle elezioni del 1924, il PNF si presentò da solo e ottenne la maggioranza grazie alla legge Acerbo.',correct:false,a:'Falso. Il PNF non si presentò da solo, ma promosse la costituzione di un unico blocco chiamato «listone», che comprendeva fascisti, uomini della vecchia classe liberale e cattolici moderati. Giolitti preferì questa volta presentare una lista indipendente.'},
+{t:'tf',p:'La dittatura',d:'easy',col:'dittatura',q:'Dopo le leggi fascistissime del 1926, il Tribunale speciale fascista emise migliaia di condanne a morte.',correct:false,a:'Falso. Il Tribunale speciale (1928-1943) giudicò 5.319 imputati infliggendo solo 9 condanne a morte, 7 ergastoli e 27.735 anni di carcere complessivi. Il principale strumento di persecuzione quotidiana non fu tanto la pena di morte quanto il carcere e il confino (circa 15.000 persone inviate al confino tra il 1926 e il 1943).'},
+{t:'tf',p:'La dittatura',d:'med',col:'dittatura',q:'I Patti Lateranensi del 1929 stabilirono che la religione cattolica diventasse la religione di Stato dell\'Italia.',correct:true,a:'Vero. Con il trattato internazionale che faceva parte dei Patti Lateranensi, fu abbandonato il principio della «laicità» dello Stato affermato soprattutto da Cavour (il famoso «libera Chiesa in libero Stato») e la religione cattolica fu proclamata «religione di Stato», cioè credo religioso ufficiale dell\'Italia.'},
+{t:'tf',p:'Consenso e cultura',d:'easy',col:'consenso',q:'Nel 1931, tutti i 1.200 professori universitari italiani rifiutarono di prestare giuramento di fedeltà al fascismo.',correct:false,a:'Falso. Dei 1.200 professori in cattedra, soltanto 12 si rifiutarono di giurare. I restanti accettarono: in gran parte non per vera convinzione, ma per conservare la propria posizione economica e, non secondariamente, nella speranza di potere conservare la propria indipendenza intellettuale.'},
+{t:'tf',p:'Consenso e cultura',d:'med',col:'consenso',q:'L\'Istituto LUCE fu fondato nel 1924 come ente privato e solo in seguito trasformato da Mussolini in ente statale.',correct:true,a:'Vero. L\'Istituto LUCE fu fondato nel 1924 su iniziativa del giornalista Luciano De Feo con l\'intento di promuovere l\'educazione della popolazione italiana analfabeta attraverso le immagini. Nel 1925 Mussolini lo trasformò in ente statale, ponendolo alle dirette dipendenze dell\'ufficio stampa del duce.'},
+{t:'tf',p:'Politica economica',d:'med',col:'economia',q:'L\'autarchia fascista degli anni Trenta favorì tutte le categorie economiche italiane in modo uniforme.',correct:false,a:'Falso. L\'autarchia favorì l\'apparato industriale pesante (che operava senza concorrenza estera), ma danneggiò i settori come quello tessile (che importavano materie prime di cui l\'Italia era povera). Ridusse la disoccupazione ma abbassò il potere d\'acquisto degli italiani, con salari che nel 1939 tornarono quasi al livello del 1913.'},
+{t:'tf',p:'Politica economica',d:'hard',col:'economia',q:'Il sistema corporativo fascista fu uno strumento efficace per regolare equamente il mercato e risolvere i conflitti tra lavoratori e imprenditori.',correct:false,a:'Falso. Il sistema corporativo non funzionò mai come effettivo strumento di regolazione del mercato, perché era strutturalmente sbilanciato a favore degli interessi dei datori di lavoro e dello Stato. Il diritto di sciopero era abolito e i sindacati non fascisti erano stati sciolti: i lavoratori non avevano potere contrattuale reale.'},
+{t:'tf',p:'Razzismo e impero',d:'easy',col:'razzismo',q:'Le leggi razziali italiane del 1938 furono emanate sotto la pressione diretta di Hitler.',correct:false,a:'Falso. L\'unico elemento certo è la totale assenza di documentazione che comprovi una diretta influenza tedesca: Mussolini agì di propria iniziativa. Hitler non chiese mai al Duce di adeguare la legislazione razziale italiana a quella del Terzo Reich.'},
+{t:'tf',p:'Razzismo e impero',d:'med',col:'razzismo',q:'Al momento del censimento del 1938, gli ebrei italiani costituivano circa il 10% della popolazione italiana.',correct:false,a:'Falso. Gli ebrei censiti in Italia nel 1938 erano 46.656 individui (di cui 37.241 italiani), che costituivano poco meno dell\'1,1‰ (un millesimo, non il 10%) della popolazione complessiva residente nel Paese. Una minoranza assolutamente esigua.'},
+{t:'tf',p:'Razzismo e impero',d:'hard',col:'razzismo',q:'Vittorio Emanuele III si oppose alle leggi razziali e si rifiutò di firmarle.',correct:false,a:'Falso. Vittorio Emanuele III firmò senza proteste tutti i decreti razziali, tradendo clamorosamente il gesto liberale di Carlo Alberto, che nel 1848 aveva concesso la pienezza dei diritti civili agli ebrei piemontesi e liguri. Fu una delle responsabilità più gravi della monarchia nel collaborare con il regime fascista.'},
+{t:'tf',p:'Conquista del potere',d:'hard',col:'marcia',q:'Il discorso di Mussolini del 3 gennaio 1925 è considerato la data d\'inizio della dittatura fascista aperta.',correct:true,a:'Vero. In quel discorso alla Camera (da cui l\'opposizione era assente), Mussolini si assunse «la responsabilità politica, morale e storica» dell\'assassinio di Matteotti e lasciò intendere che da quel momento in poi la situazione sarebbe stata gestita con metodi radicalmente diversi. Seguirono le leggi fascistissime.'},
+
+// ── SCELTA MULTIPLA (16) ──────────────────────────────────────────
+{t:'mc',p:'Crisi del dopoguerra',d:'easy',col:'crisi',q:'Chi fu il fondatore del Partito Popolare Italiano nel 1919?',opts:['Giovanni Giolitti','Luigi Sturzo','Filippo Turati','Alcide De Gasperi'],correct:1,a:'Don Luigi Sturzo fondò il Partito Popolare Italiano nel 1919. Volle un partito non confessionale ma aperto a tutti gli italiani che si riconoscessero nei suoi ideali: democrazia, attenzione ai ceti deboli, rispetto della proprietà privata.'},
+{t:'mc',p:'Crisi del dopoguerra',d:'med',col:'crisi',q:'Che cosa fu il «Trattato di Rapallo» del novembre 1920?',opts:['Un accordo di alleanza con la Germania','La soluzione giolittiana della questione fiumana, con Fiume «città libera»','L\'accordo che assegnava la Dalmazia all\'Italia','Il trattato di pace con l\'Austria'],correct:1,a:'Giolitti condusse un negoziato con la Iugoslavia che portò al Trattato di Rapallo: l\'Italia otteneva Zara e alcune isole, mentre Fiume diventava «città libera» sotto tutela della Società delle Nazioni. D\'Annunzio si rifiutò di abbandonare la città; il 26 dicembre («Natale di sangue») i legionari dovettero evacuare.'},
+{t:'mc',p:'Origini del fascismo',d:'easy',col:'mussolini',q:'Che cosa distrusse lo squadrismo fascista nel primo semestre del 1921?',opts:['Soprattutto le sedi dei partiti monarchici e dei liberali','17 giornali, 59 Case del Popolo, 110 Camere del Lavoro, 83 leghe contadine','Le sedi del Vaticano e della Curia romana','Principalmente le caserme dell\'esercito nelle regioni rosse'],correct:1,a:'Nel primo semestre del 1921, i fascisti distrussero complessivamente 17 giornali e tipografie, 59 Case del Popolo, 110 Camere del Lavoro, 83 leghe contadine, 151 circoli culturali o politici socialisti e cattolici. I morti provocati dalle spedizioni fasciste dal 1° gennaio al 7 aprile 1921 furono 77, i feriti 280.'},
+{t:'mc',p:'Origini del fascismo',d:'med',col:'squadre',q:'Da dove proveniva socialmente la maggioranza dei componenti delle squadre fasciste?',opts:['Dal proletariato industriale delle grandi fabbriche','Dai ceti medi e dalla piccola borghesia','Dall\'aristocrazia e dalla grande borghesia','Dai contadini poveri del Meridione'],correct:1,a:'La maggioranza degli squadristi apparteneva ai ceti medi: individui che avevano pesantemente subito le conseguenze dell\'inflazione e che vedevano con disgusto ridursi la distanza che li separava dal proletariato. I capi erano quasi tutti ex combattenti di grado medio (tenenti, capitani). La caratteristica distintiva era anche la loro giovinezza: spesso erano minorenni.'},
+{t:'mc',p:'Conquista del potere',d:'easy',col:'marcia',q:'In quale anno e con quale evento Mussolini ottenne la nomina a presidente del Consiglio?',opts:['1921, dopo le elezioni politiche','1922, dopo la Marcia su Roma','1924, dopo il delitto Matteotti','1925, dopo il discorso del 3 gennaio'],correct:1,a:'Il 30 ottobre 1922, dopo che il re Vittorio Emanuele III aveva rifiutato di firmare lo stato d\'assedio il 28 ottobre, Mussolini fu convocato a Roma e ricevette l\'incarico di formare il governo. Il primo governo Mussolini comprendeva anche liberali e popolari.'},
+{t:'mc',p:'Conquista del potere',d:'hard',col:'marcia',q:'Quale storico definì la scelta di Giolitti di inserire i fascisti nelle liste elettorali del 1921 «il primo e irreparabile gesto di suicidio dello Stato liberale»?',opts:['Benedetto Croce','Angelo Tasca','Luigi Salvatorelli','Gaetano Salvemini'],correct:1,a:'Angelo Tasca (storico e militante comunista) definì l\'avallo della violenza fascista da parte degli uomini politici del tempo «il primo e irreparabile gesto di suicidio dello Stato liberale, che si consegnava nelle mani del fascismo».'},
+{t:'mc',p:'La dittatura',d:'easy',col:'dittatura',q:'Quanti professori universitari su 1.200 si rifiutarono di prestare giuramento di fedeltà al fascismo nel 1931?',opts:['Solo 12','Circa 100','Circa 300','Più della metà'],correct:0,a:'Solo 12 professori su 1.200 si rifiutarono di giurare. Perdettero di conseguenza il posto. La grande maggioranza accettò: in molti casi non per convinzione, ma per conservare la propria posizione economica e la speranza di mantenere una certa indipendenza intellettuale.'},
+{t:'mc',p:'La dittatura',d:'med',col:'consenso',q:'Che cosa fu l\'Opera Nazionale Dopolavoro (OND), fondata nel 1925?',opts:['Un\'organizzazione per l\'assistenza ai veterani di guerra','Un ente che disciplinava le attività ricreative dei lavoratori dipendenti','L\'istituto che gestiva le colonie estive per i figli degli operai','Una società per la produzione di film di propaganda'],correct:1,a:'L\'Opera Nazionale Dopolavoro, istituita nel 1925, era presente in modo capillare nei luoghi di lavoro e allestiva eventi sportivi e artistico-culturali, visite turistiche a prezzi popolari, promuoveva le prime forme di turismo interno di massa e organizzava asili e colonie estive per i figli dei lavoratori.'},
+{t:'mc',p:'Politica economica',d:'med',col:'economia',q:'Cosa si intende con «quota 90» nella politica economica fascista?',opts:['Il 90% di autosufficienza alimentare raggiunta con la battaglia del grano','Il cambio fisso di 90 lire per una sterlina britannica, fissato nel 1926','La quota del 90% di aziende di Stato nell\'economia nazionale','Il 90% di copertura dei lavoratori da parte del sistema corporativo'],correct:1,a:'Nell\'agosto del 1926, il valore della lira fu rivalutato a un cambio fisso di 90 lire per una sterlina britannica (che si era attestato attorno a 150 lire). Questo divenne celebre come «quota 90». Serviva a dimostrare la potenza dell\'Italia e a ridurre l\'inflazione, ma penalizzò gravemente le esportazioni.'},
+{t:'mc',p:'Politica economica',d:'hard',col:'economia',q:'Quando fu sostituita la Camera dei deputati con la Camera dei fasci e delle corporazioni?',opts:['1926, con le leggi fascistissime','1929, con i Patti Lateranensi','1932, con la Dottrina del fascismo','1939, come coronamento del sistema corporativo'],correct:3,a:'Nel 1939 la Camera dei deputati fu sostituita dalla Camera dei fasci e delle corporazioni, formata da membri del PNF e del Consiglio nazionale delle corporazioni, cioè da «tecnici» nominati autoritariamente e non eletti democraticamente. Fu il colpo mortale definitivo allo Stato liberale.'},
+{t:'mc',p:'Razzismo e impero',d:'easy',col:'razzismo',q:'Quanti soldati italiani entrarono in Etiopia il 3 ottobre 1935?',opts:['36.000','70.000','106.000','250.000'],correct:2,a:'Il 3 ottobre 1935, senza una formale dichiarazione di guerra, 106.000 soldati italiani entrarono in territorio etiopico. Alle truppe provenienti dall\'Eritrea si aggiunsero 140.000 soldati dalla Somalia, al comando iniziale del generale De Bono, poi sostituito dal maresciallo Badoglio.'},
+{t:'mc',p:'Razzismo e impero',d:'med',col:'razzismo',q:'Chi scrisse materialmente il «Manifesto degli scienziati razzisti» del luglio 1938?',opts:['Heinrich Himmler in accordo con Mussolini','Giovanni Gentile, filosofo del fascismo','Il giovane antropologo Guido Landra, su incarico di Mussolini','Nicola Pende, direttore dell\'Istituto di Patologia medica di Roma'],correct:2,a:'Mussolini incaricò il giovane antropologo Guido Landra (1913-1980) di stendere il decalogo ideologico del razzismo fascista, pubblicato il 14 luglio 1938 in forma anonima sul «Giornale d\'Italia». Quando fu ripubblicato sulla rivista «La difesa della razza», recava la firma di dieci studiosi, tra cui la figura più nota era Nicola Pende.'},
+{t:'mc',p:'Consenso e cultura',d:'hard',col:'consenso',q:'Chi fu il segretario del PNF durante gli anni Trenta, noto per organizzare grandi manifestazioni di massa e per aver trasformato il partito in strumento di indottrinamento capillare?',opts:['Roberto Farinacci','Augusto Turati','Achille Starace','Dino Grandi'],correct:2,a:'Achille Starace (segretario dal 1931 al 1939) trasformò il PNF in uno strumento di diffusione capillare dell\'ideologia ufficiale. Aprì a chiunque l\'iscrizione al partito (da 1 milione a 2,3 milioni di iscritti), organizzò numerose parate e manifestazioni coreografiche, e si prestò personalmente a esibizioni sportive (come saltare dentro cerchi di fuoco) per scopi propagandistici.'},
+{t:'mc',p:'La dittatura',d:'med',col:'dittatura',q:'Quante persone furono inviate al confino politico tra il 1926 e il 1943?',opts:['Circa 500','Circa 5.000','Circa 15.000','Oltre 100.000'],correct:2,a:'Tra il 1926 e il 1943 furono inviati al confino circa 15.000 italiani. Il confino era una misura amministrativa (non giudiziaria) che obbligava il sospettato a risiedere per cinque anni in zone remote. I fascicoli aperti dalla polizia contro i presunti sovversivi toccarono invece la cifra ben più alta di 114.000.'},
+{t:'mc',p:'Origini del fascismo',d:'hard',col:'mussolini',q:'Chi era Alceste De Ambris e quale fu il suo contributo all\'esperienza fiumana?',opts:['Il generale che comandò le truppe di D\'Annunzio a Fiume','Il sindacalista e teorico politico che redasse la «Carta del Carnaro»','Il diplomatico che negoziò il Trattato di Rapallo','Il comandante della polizia che tentò di espellere D\'Annunzio'],correct:1,a:'Alceste De Ambris era un sindacalista rivoluzionario e teorico politico che, a Fiume, redasse la «Carta del Carnaro» (la costituzione di Fiume voluta da D\'Annunzio): un programma di ordine sociale ed economico di tipo nuovo, né socialista né capitalista. Questo programma, però, fu visto come una degenerazione estremistica e fece perdere a D\'Annunzio le simpatie della borghesia italiana.'},
+
+// ── DOMANDE APERTE (10) ───────────────────────────────────────────
+{t:'open',p:'Crisi del dopoguerra',d:'hard',col:'crisi',q:'Perché la crisi del dopoguerra italiano aprì la strada al fascismo? Quali classi sociali ne furono protagoniste?',a:'La crisi aveva molteplici componenti: la delusione della «vittoria mutilata» che alimentò il risentimento degli ex combattenti; il «biennio rosso» che spaventò la borghesia e i proprietari terrieri; l\'incapacità dei socialisti massimalisti (paralizzati dall\'«attendismo rivoluzionario») di trasformare le agitazioni in conquista del potere; la debolezza strutturale dello Stato liberale, privo di basi di massa. Protagoniste furono soprattutto la piccola e media borghesia (traumatizzata dall\'inflazione e dalla perdita di status) e i grandi proprietari terrieri, che cercarono nel fascismo lo strumento per frenare le rivendicazioni operaie e contadine.'},
+{t:'open',p:'Origini del fascismo',d:'hard',col:'mussolini',q:'Come si trasformò il fascismo dal programma ambiguo del 1919 al partito conservatore del 1921? Quali forze guidarono questa metamorfosi?',a:'La metamorfosi fu guidata dallo squadrismo, che nel 1920-21 legò il fascismo agli interessi dei grandi proprietari terrieri (che lo finanziavano e armavano) e lo orientò verso la difesa della proprietà privata e la soppressione del movimento operaio. Il programma del 1919 era ancora di sinistra; il PNF del 1921 era invece un partito di estremo conservatorismo sociale. Determinante fu anche l\'alleanza elettorale con i liberali nel 1921: dando ai fascisti una legittimità parlamentare, li trasformò da forza eversiva in strumento del sistema.'},
+{t:'open',p:'Conquista del potere',d:'hard',col:'marcia',q:'Perché la monarchia di Vittorio Emanuele III fu corresponsabile dell\'avvento del fascismo al potere?',a:'Ci furono almeno due momenti decisivi: nel 1922, quando il re rifiutò di firmare lo stato d\'assedio (la marcia su Roma era militarmente un bluff: 26.000 uomini male armati contro 8.000 soldati regolari disponibili) e nel 1924, dopo il delitto Matteotti, quando non intervenne nonostante la pressione dell\'opinione pubblica. In entrambi i casi, la principale preoccupazione del re fu la salvaguardia degli interessi dinastici di Casa Savoia. Ritenne che «addomesticare» il fascismo fosse meno rischioso che affrontarlo, sottovalutando gravemente la sua radicalità.'},
+{t:'open',p:'La dittatura',d:'med',col:'dittatura',q:'Che cosa distingueva lo Stato totalitario fascista dalle forme precedenti di dispotismo?',a:'Le dittature tradizionali tendevano a demobilitare le masse ed escluderle dalla partecipazione alla vita politica. Il fascismo, al contrario, le mobilitava attivamente: creava nelle masse la sensazione di essere sempre protagoniste, di avere un rapporto diretto con il capo e di contribuire a una rivoluzione che avrebbe costruito un nuovo ordine sociale migliore. Come ha scritto Renzo De Felice, questa fu la grande novità del fascismo rispetto agli autoritarismi classici: la ricerca del consenso attivo e dell\'adesione sincera, non della semplice obbedienza passiva.'},
+{t:'open',p:'Consenso e cultura',d:'hard',col:'consenso',q:'Come il fascismo usò la scuola e le organizzazioni giovanili per costruire «l\'uomo nuovo»?',a:'La scuola fu fascistizzata attraverso la riforma Gentile (privilegio del liceo classico e della cultura umanistica come veicolo dei valori romani), l\'obbligo di tessera PNF per gli insegnanti, i libri di testo unici controllati dal Ministero (dal 1928) e il giuramento di fedeltà imposto ai professori universitari nel 1931 (solo 12 su 1.200 si rifiutarono). Le organizzazioni giovanili (ONB, GIL, GUF) completavano l\'opera: dall\'età di 6 anni, ogni momento della vita del bambino e del ragazzo era organizzato per inculcare il culto del Duce, il rispetto gerarchico e i valori fascisti.'},
+{t:'open',p:'Politica economica',d:'hard',col:'economia',q:'Quali erano le contraddizioni fondamentali della politica economica fascista?',a:'Le principali contraddizioni erano: 1) La «battaglia della lira» rivalutò la moneta per prestigio nazionale, ma penalizzò le esportazioni e favorì la deflazione. 2) Il corporativismo si presentava come alternativa alla lotta di classe, ma nella pratica abolì solo le tutele dei lavoratori (sciopero vietato, sindacati sciolti), senza limitare il potere degli imprenditori. 3) L\'autarchia protesse l\'industria pesante, ma danneggiò i settori che dipendevano da materie prime importate. 4) La spinta demografica (incentivi alle famiglie numerose) era in contrasto con le tendenze all\'urbanizzazione e alla modernizzazione dei costumi.'},
+{t:'open',p:'Razzismo e impero',d:'hard',col:'razzismo',q:'Come il fascismo giustificò ideologicamente le leggi razziali e in che modo si differenziò dal razzismo biologico nazista?',a:'Il «Manifesto degli scienziati razzisti» del 1938 adottò inizialmente una linea biologica simile a quella tedesca. Ma all\'interno del fascismo italiano esisteva una corrente alternativa (rappresentata da Nicola Pende) che sosteneva una «via italiana al razzismo» basata non sulla biologia ma su Roma: la capacità di Roma di forgiare un nuovo popolo da molteplicità di stirpi diverse. Mussolini optò per la linea biologica, ma nella pratica le leggi razziali italiane — pur gravissime — non raggiunsero mai l\'efferatezza di quelle tedesche, almeno fino all\'occupazione nazista del 1943.'},
+{t:'open',p:'La dittatura',d:'med',col:'dittatura',q:'Perché la conquista dell\'Etiopia (1935-36) rappresentò sia il vertice del consenso fascista che l\'inizio del suo declino diplomatico?',a:'Fu il vertice del consenso perché incarnava l\'immagine di potenza imperiale che il regime aveva costruito: il popolo italiano si identificò con la vittoria militare, la proclamazione dell\'impero, il titolo di imperatore per il re. Ma segnò anche l\'inizio del declino diplomatico perché: 1) le sanzioni della Società delle Nazioni alienarono Gran Bretagna e Francia; 2) l\'isolamento diplomatico spinse l\'Italia verso la Germania nazista; 3) l\'Asse Roma-Berlino (1936) portò poi all\'alleanza militare con Hitler, con conseguenze catastrofiche.'},
+{t:'open',p:'Origini del fascismo',d:'med',col:'mussolini',q:'In che senso l\'esperienza di D\'Annunzio a Fiume fu un «laboratorio» per il fascismo?',a:'D\'Annunzio inventò a Fiume quasi tutta la coreografia politica totalitaria che Mussolini avrebbe poi adottato: il dialogo dal balcone con la folla osannante (il Comandante che interpellava il popolo con domande rituali), la camicia nera come divisa, il saluto romano, i riti collettivi di partecipazione, l\'uso della musica e delle cerimonie come strumenti di mobilitazione emotiva. Radunò intorno a sé proprio il tipo umano — ex combattente, ex ardito, proveniente dai ceti medi, assetato di avventura — che avrebbe poi costituito il nerbo dello squadrismo fascista.'},
+{t:'open',p:'Consenso e cultura',d:'med',col:'consenso',q:'Come funzionava il culto del Duce e quali strumenti il fascismo usò per costruirlo?',a:'Il culto del Duce si costruì attraverso un sistema coordinato di strumenti: la fotografia (Mussolini in pose virili, sportive, mentre mieteva il grano o pilotava aerei); la radio (la sua voce nelle case degli italiani); i cinegiornali LUCE (il Duce come protagonista di ogni avvenimento); i discorsi dal balcone di Palazzo Venezia (costruiti con abile retorica e tecnica dell\'enumerazione); le scritte sui muri («Credere, obbedire, combattere»); le organizzazioni giovanili; le adunate di massa come la Mostra della rivoluzione fascista (1932). L\'obiettivo era presentare Mussolini come figura al limite del sovrumano, infallibile e insostituibile.'}
+];
+
+const COL_MAP = {
+  'Crisi del dopoguerra':'crisi','Origini del fascismo':'mussolini','Conquista del potere':'marcia',
+  'La dittatura':'dittatura','Consenso e cultura':'consenso','Politica economica':'economia',
+  'Razzismo e impero':'razzismo'
+};
+const DL = {easy:'Facile',med:'Media',hard:'Difficile'};
+const TN = {fc:'Flashcard',tf:'Vero / Falso',mc:'Scelta multipla',open:'Domanda aperta'};
+const TP = {fc:'pill-fc',tf:'pill-tf',mc:'pill-mc',open:'pill-open'};
+
+let deck=[],cur=0,revealed=false,answered=false,score={c:0,w:0};
+let fType='all',fPeriod='all';
+
+function getFiltered(){
+  return ALL.filter(x=>{
+    const tOk=fType==='all'||x.t===fType;
+    const pOk=fPeriod==='all'||x.p===fPeriod;
+    return tOk&&pOk;
+  });
+}
+
+function shuffle(){
+  deck=getFiltered();
+  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
+  cur=0;revealed=false;answered=false;score={c:0,w:0};
+  updateStats();render();
+}
+
+function setType(t,btn){fType=t;document.querySelectorAll('#type-filters .f-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');shuffle();}
+function setPeriod(p,btn){fPeriod=p;document.querySelectorAll('#period-filters .f-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');shuffle();}
+
+function bump(id){
+  const el=document.getElementById(id);
+  if(!el)return;
+  el.classList.add('bump');
+  setTimeout(()=>el.classList.remove('bump'),350);
+}
+
+function updateStats(){
+  document.getElementById('s-total').textContent=score.c+score.w;
+  document.getElementById('s-corr').textContent=score.c;
+  document.getElementById('s-wrong').textContent=score.w;
+  document.getElementById('s-left').textContent=Math.max(0,deck.length-cur);
+  const bar=document.getElementById('prog-bar');
+  if(deck.length>0) bar.style.width=(cur/deck.length*100)+'%';
+}
+
+function render(){
+  const wrap=document.getElementById('card-wrap');
+  const prog=document.getElementById('nav-prog');
+  if(cur>=deck.length){
+    prog.textContent='Fine!';
+    const tot=score.c+score.w;
+    const pct=tot>0?Math.round(score.c/tot*100):0;
+    wrap.innerHTML=`
+      <div class="session-end">
+        <div class="session-eyebrow">Sessione completata</div>
+        <div class="session-score">${pct}%</div>
+        <p class="session-sub">${score.c} corrette &middot; ${score.w} sbagliate su ${tot} risposte date</p>
+        <div class="score-bar-wrap"><div class="score-bar-bg"><div class="score-bar-fill" id="end-bar"></div></div></div>
+        <div style="margin-top:32px"><button class="nav-btn primary" onclick="shuffle()">↺ Ricomincia</button></div>
+      </div>`;
+    setTimeout(()=>{const b=document.getElementById('end-bar');if(b)b.style.width=pct+'%';},120);
+    return;
+  }
+  prog.textContent=(cur+1)+' / '+deck.length;
+  const q=deck[cur];
+  const col='col-'+(q.col||COL_MAP[q.p]||'crisi');
+
+  let inner=`<div class="card-meta">
+    <span class="type-pill ${TP[q.t]}">${TN[q.t]}</span>
+    <span class="period-pill">${q.p}</span>
+    <span class="diff-pill diff-${q.d}">${DL[q.d]}</span>
+  </div>
+  <div class="card-question">${q.q}</div>`;
+
+  if(q.t==='mc'&&!answered){
+    inner+=`<div class="mc-options">${q.opts.map((o,i)=>`<button class="mc-opt" id="opt${i}" onclick="answerMC(${i})">${o}</button>`).join('')}</div>`;
+  } else if(q.t==='tf'&&!answered){
+    inner+=`<div class="tf-row"><button class="tf-btn" id="tf-v" onclick="answerTF(true)">Vero</button><button class="tf-btn" id="tf-f" onclick="answerTF(false)">Falso</button></div>`;
+  } else if(q.t==='fc'&&!revealed){
+    inner+=`<div class="tap-hint">→ Tocca la card per rivelare la risposta</div>`;
+  } else if(q.t==='open'&&!revealed){
+    inner+=`<div class="open-wrap"><textarea class="open-textarea" id="open-ans" placeholder="Scrivi qui la tua risposta…"></textarea><br><button class="open-check" onclick="revealOpen()">Confronta con il modello →</button></div>`;
+  }
+
+  const ansOpen = revealed || (q.t!=='fc'&&q.t!=='open'&&answered);
+  inner+=`<div class="card-answer${ansOpen?' open':''}" id="ans-box">
+    <div class="answer-eyebrow">Risposta</div>
+    <div class="answer-text">${q.a}</div>
+  </div>`;
+
+  let html=`<div class="flashcard ${col}" id="main-card" ${q.t==='fc'?'onclick="revealFC()"':''}>${inner}`;
+  if(revealed&&(q.t==='fc'||q.t==='open')){
+    html+=`<div class="assess-row">
+      <button class="assess-btn assess-ok" onclick="markFC(true)">Sapevo ✓</button>
+      <button class="assess-btn assess-ko" onclick="markFC(false)">Non sapevo ✗</button>
+    </div>`;
+  }
+  html+=`</div>`;
+  wrap.innerHTML=html;
+  wrap.classList.remove('entering');
+  void wrap.offsetWidth;
+  wrap.classList.add('entering');
+}
+
+function revealFC(){
+  if(revealed||answered)return;
+  revealed=true;
+  const box=document.getElementById('ans-box');
+  if(box)box.classList.add('open');
+  const hint=document.querySelector('.tap-hint');
+  if(hint)hint.style.display='none';
+  const card=document.getElementById('main-card');
+  if(card){
+    card.onclick=null;
+    const ar=document.createElement('div');
+    ar.className='assess-row';
+    ar.innerHTML=`<button class="assess-btn assess-ok" onclick="markFC(true)">Sapevo ✓</button>
+      <button class="assess-btn assess-ko" onclick="markFC(false)">Non sapevo ✗</button>`;
+    card.appendChild(ar);
+  }
+}
+
+function revealOpen(){
+  revealed=true;
+  const box=document.getElementById('ans-box');
+  if(box)box.classList.add('open');
+  const ow=document.querySelector('.open-wrap');
+  if(ow)ow.style.display='none';
+  const card=document.getElementById('main-card');
+  if(card&&!card.querySelector('.assess-row')){
+    const ar=document.createElement('div');
+    ar.className='assess-row';
+    ar.innerHTML=`<button class="assess-btn assess-ok" onclick="markFC(true)">Soddisfacente ✓</button>
+      <button class="assess-btn assess-ko" onclick="markFC(false)">Da rivedere ✗</button>`;
+    card.appendChild(ar);
+  }
+}
+
+function markFC(ok){
+  if(ok){score.c++;bump('s-corr');}else{score.w++;bump('s-wrong');}
+  bump('s-total');
+  updateStats();next();
+}
+
+function answerMC(idx){
+  if(answered)return;
+  answered=true;
+  const q=deck[cur];
+  for(let i=0;i<q.opts.length;i++){
+    const el=document.getElementById('opt'+i);
+    if(!el)continue;
+    if(i===q.correct)el.classList.add('correct');
+    else if(i===idx&&idx!==q.correct)el.classList.add('wrong');
+  }
+  if(idx===q.correct){score.c++;bump('s-corr');}else{score.w++;bump('s-wrong');}
+  bump('s-total');
+  updateStats();
+  const box=document.getElementById('ans-box');
+  if(box)box.classList.add('open');
+}
+
+function answerTF(val){
+  if(answered)return;
+  answered=true;
+  const q=deck[cur];
+  const right=q.correct;
+  const vEl=document.getElementById('tf-v');
+  const fEl=document.getElementById('tf-f');
+  if(right===true){vEl.classList.add('correct');if(!val)fEl.classList.add('wrong');}
+  else{fEl.classList.add('correct');if(val)vEl.classList.add('wrong');}
+  if(val===right){score.c++;bump('s-corr');}else{score.w++;bump('s-wrong');}
+  bump('s-total');
+  updateStats();
+  const box=document.getElementById('ans-box');
+  if(box)box.classList.add('open');
+}
+
+function next(){if(cur<deck.length){cur++;revealed=false;answered=false;render();}}
+function prev(){if(cur>0){cur--;revealed=false;answered=false;render();}}
+
+function downloadSelf(){
+  const html=document.documentElement.outerHTML;
+  const blob=new Blob([html],{type:'text/html'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='ripasso_fascismo.html';
+  a.click();
+}
+
+shuffle();
+</script>
+</body>
+</html>
